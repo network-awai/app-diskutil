@@ -1,0 +1,103 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-diskutil
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.diskutilityspace.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-diskutil")
+  (:iri-base "https://itonami.cloud/ns/disk-utility-space#")
+
+  (class :disk-utility-space/VolumeRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:disk-utility-space/DomainGovernedArtifact])
+    (:primary-key :disk-utility-space/entityId)
+    (:required [:disk-utility-space/entityId :disk-utility-space/volumeUuid :disk-utility-space/filesystemType :disk-utility-space/totalCapacityBytes :disk-utility-space/isRemovable :disk-utility-space/lastProbedAt])
+    (:invariant "Volume identity is the volume UUID, never the mount point; a moving mount point must not change the canonical identifier.")
+    (:meaning "governs"))
+
+  (class :disk-utility-space/CapacityMetric
+    (:extends [:kotoba/Resource])
+    (:implements [:disk-utility-space/DomainGovernedArtifact])
+    (:primary-key :disk-utility-space/entityId)
+    (:required [:disk-utility-space/entityId :disk-utility-space/usedBytes :disk-utility-space/freeBytes :disk-utility-space/capacityRatio :disk-utility-space/measuredAt :disk-utility-space/isStale])
+    (:invariant "Free space is never negative; any provider reporting negative free space is treated as a provider bug, not a valid state.")
+    (:meaning "invariant"))
+
+  (class :disk-utility-space/MountPoint
+    (:extends [:kotoba/Resource])
+    (:implements [:disk-utility-space/DomainGovernedArtifact])
+    (:primary-key :disk-utility-space/entityId)
+    (:required [:disk-utility-space/entityId :disk-utility-space/mountPath :disk-utility-space/isReadOnly :disk-utility-space/mountedAt :disk-utility-space/mountOptions])
+    (:invariant "Unknown capacity is represented as nil, never as zero percent; absent values sort last in both directions.")
+    (:meaning "invariant"))
+
+  (class :disk-utility-space/EjectEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:disk-utility-space/DomainGovernedArtifact])
+    (:primary-key :disk-utility-space/entityId)
+    (:required [:disk-utility-space/entityId :disk-utility-space/targetVolumeUuid :disk-utility-space/initiatedAt :disk-utility-space/completedAt :disk-utility-space/isSuccessful])
+    (:invariant "The system/metrics capability is aggregate-only; reading disk fullness does not require per-file access rights.")
+    (:meaning "governance"))
+
+  (class :disk-utility-space/MetricsProvider
+    (:extends [:kotoba/Resource])
+    (:implements [:disk-utility-space/DomainGovernedArtifact])
+    (:primary-key :disk-utility-space/entityId)
+    (:required [:disk-utility-space/entityId :disk-utility-space/providerName :disk-utility-space/isAggregateOnly :disk-utility-space/lastHeartbeatAt :disk-utility-space/supportedVolumeTypes])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The host-supplied function or service that provides system/metrics capability; the grant is spent here, not in this repository."))
+
+  (relation :disk-utility-space/volumeHasCapacityMetric
+    (:from :disk-utility-space/VolumeRecord)
+    (:to :disk-utility-space/CapacityMetric)
+    (:foreign-key :disk-utility-space/entityId))
+
+  (relation :disk-utility-space/volumeHasMountPoint
+    (:from :disk-utility-space/VolumeRecord)
+    (:to :disk-utility-space/MountPoint)
+    (:foreign-key :disk-utility-space/entityId))
+
+  (relation :disk-utility-space/ejectEventTargetsVolume
+    (:from :disk-utility-space/EjectEvent)
+    (:to :disk-utility-space/VolumeRecord)
+    (:foreign-key :disk-utility-space/entityId))
+
+  (relation :disk-utility-space/metricsProviderSuppliesVolume
+    (:from :disk-utility-space/MetricsProvider)
+    (:to :disk-utility-space/VolumeRecord)
+    (:foreign-key :disk-utility-space/entityId))
+
+  (action :disk-utility-space/probe-volume-capacity
+    (:target :disk-utility-space/CapacityMetric)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Request a fresh capacity metric snapshot from the metrics provider for a given volume, enforcing the non-negative free-space invariant."))
+
+  (action :disk-utility-space/eject-volume
+    (:target :disk-utility-space/EjectEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate an eject operation targeting a volume by UUID, ensuring the correct device is addressed regardless of mount point changes."))
+
+  (action :disk-utility-space/register-mount-point
+    (:target :disk-utility-space/MountPoint)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new mount point association for a volume, capturing the path and read-only status at mount time."))
+
+  (action :disk-utility-space/flag-stale-metric
+    (:target :disk-utility-space/CapacityMetric)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a capacity metric as stale when it exceeds the configured freshness threshold, preventing misleading display."))
+
+  (action :disk-utility-space/register-metrics-provider
+    (:target :disk-utility-space/MetricsProvider)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a host-supplied metrics provider and declare its capabilities and supported volume types."))
+
+)
