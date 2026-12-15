@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-diskutil-v1",
+  "ontologyApiName": "networkAwaiAppDiskutil",
+  "ontologySha256": "bc9d5a2a4e04928f95ab4c20d8bae3e4544def7cfd988300ccd392bbf397e8cb",
+  "ontologyMetadataSha256": "c107422689b09b3f4f721da1c5584f3864e4f0c97e601b7e624ac3c17e396c64",
+  "sdkTreeSha256": "ded9fe7925f65c5cd608442c02b8f565310f45a844601426dc38b3916e907a8e",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "64781bffbfc325a462ae43f63694c25eeef6a93c8f39edda51dcb700399821e6"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "6e97fad587ec1759d010f6fce19cd84df17186d674b0172066ef5688b86f958f"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "cb4c5910ea7ebcd87963ada42314be380db8cb9b0250478d47c961f871106257"
+    },
+    {
+      "path": "sdk/ontology/actions/ejectVolume.ts",
+      "sha256": "f47848ae2f6dc3d06f5a09bb43ffffa0a4774573d5f07419181c3f9b613a7f11"
+    },
+    {
+      "path": "sdk/ontology/actions/flagStaleMetric.ts",
+      "sha256": "e9a4ae766d573d7af9704f58df6d7374583c12ba9430c9dbff9f441f9ae6c1c0"
+    },
+    {
+      "path": "sdk/ontology/actions/probeVolumeCapacity.ts",
+      "sha256": "ed650906208d54a67646706fa0d0a102a4a4039959462d5ce87a69f878d4e268"
+    },
+    {
+      "path": "sdk/ontology/actions/registerMetricsProvider.ts",
+      "sha256": "782170ad6d2532a4084b6d494ba7f4feb2b44032c62a666f4c15679e8d403f05"
+    },
+    {
+      "path": "sdk/ontology/actions/registerMountPoint.ts",
+      "sha256": "81568de5a4c59df101983327ec63bd372c0c7b92038ad2478d3b9e2cc15f040f"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "8bd5c2f636d05f0990a5647f4f2c59e56cf5d59ee2d908b39db01c2121e7b048"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "cf0a80f5a61c843916c768575a4071071732ff152074d3d7a889889e31bf65c2"
+    },
+    {
+      "path": "sdk/ontology/objects/CapacityMetric.ts",
+      "sha256": "789e548950eb80937032459a9f1ce3db0d8823ab716585ee3de38b15994fe2e4"
+    },
+    {
+      "path": "sdk/ontology/objects/EjectEvent.ts",
+      "sha256": "acbf04515ca9c83fee979c8592d5b83ccdc53d8657f07fb74008b95f07599233"
+    },
+    {
+      "path": "sdk/ontology/objects/MetricsProvider.ts",
+      "sha256": "6e4bd810036ebca0429623cc7f5fdfe894c55fc3bb8f7587ea3148536fb67783"
+    },
+    {
+      "path": "sdk/ontology/objects/MountPoint.ts",
+      "sha256": "889bcfb83d7f7f35297bd24f11fd77dbed566bda644c78247f9e75c974e3d987"
+    },
+    {
+      "path": "sdk/ontology/objects/VolumeRecord.ts",
+      "sha256": "e0001716bf350267a53b4437dcbba3108169b3b92ce7d2c54fae4a6a700fad17"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
