@@ -17,6 +17,7 @@ import type {
 
 export namespace MountPoint {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -24,8 +25,9 @@ export namespace MountPoint {
     | 'governanceStatus'
     | 'isReadOnly'
     | 'mountedAt'
-    | 'mountOptions'
     | 'mountPath'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -34,6 +36,12 @@ export namespace MountPoint {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +87,21 @@ export namespace MountPoint {
     /**
      *   property status: active
      *
-     *   display name: 'MountOptions'
-     */
-    readonly mountOptions: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'MountPath'
      */
     readonly mountPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface MountPoint extends $ObjectTypeDefinition {
     strictProps: MountPoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MountPoint';
-    description: 'A filesystem mount location that may change across plug-in events; identity is decoupled from the volume UUID.';
+    description: 'A filesystem mount location associated with a volume. Mount points are ephemeral and may change between plug-ins; identity is tied to the volume UUID, not the mount path.';
     displayName: 'Mount Point';
     icon: {
       type: 'blueprint';
@@ -139,10 +153,10 @@ export interface MountPoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       volumeRecord: $ObjectMetadata.Link<VolumeRecord, false>;
@@ -151,6 +165,12 @@ export interface MountPoint extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +216,21 @@ export interface MountPoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MountOptions'
-       */
-      mountOptions: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'MountPath'
        */
       mountPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

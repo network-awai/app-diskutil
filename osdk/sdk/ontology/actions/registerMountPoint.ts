@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerMountPoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,16 +59,22 @@ export namespace registerMountPoint {
       nullable: false;
       type: 'timestamp';
     };
-    mountOptions: {
-      displayName: 'MountOptions';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     mountPath: {
       displayName: 'MountPath';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +92,11 @@ export namespace registerMountPoint {
   };
 
   /**
-   * Record a new mount point association for a volume, capturing the path and read-only status at mount time.
+   * Registers a new filesystem mount point for a volume, recording the mount path and read-only status.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,9 +111,11 @@ export namespace registerMountPoint {
 
     readonly mountedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly mountOptions?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly mountPath: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +125,7 @@ export namespace registerMountPoint {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a new mount point association for a volume, capturing the path and read-only status at mount time.
+     * Registers a new filesystem mount point for a volume, recording the mount path and read-only status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerMountPoint.Params,
@@ -124,12 +140,13 @@ export namespace registerMountPoint {
 }
 
 /**
- * Record a new mount point association for a volume, capturing the path and read-only status at mount time.
+ * Registers a new filesystem mount point for a volume, recording the mount path and read-only status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -137,15 +154,16 @@ export namespace registerMountPoint {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isReadOnly
  * @param {ActionParam.PrimitiveType<"timestamp">} mountedAt
- * @param {ActionParam.PrimitiveType<"string">} [mountOptions]
  * @param {ActionParam.PrimitiveType<"string">} mountPath
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerMountPoint extends ActionDefinition<registerMountPoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerMountPoint';
-    description: 'Record a new mount point association for a volume, capturing the path and read-only status at mount time.';
+    description: 'Registers a new filesystem mount point for a volume, recording the mount path and read-only status.';
     displayName: 'Register Mount Point';
     modifiedEntities: {
       MountPoint: {

@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ejectVolume {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    completedAt: {
-      displayName: 'CompletedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -28,6 +28,12 @@ export namespace ejectVolume {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    ejectedAt: {
+      displayName: 'EjectedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -47,17 +53,23 @@ export namespace ejectVolume {
       nullable: false;
       type: 'string';
     };
-    initiatedAt: {
-      displayName: 'InitiatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    isSuccessful: {
-      displayName: 'IsSuccessful';
+    initiatedBy: {
+      displayName: 'InitiatedBy';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     targetVolumeUuid: {
       displayName: 'TargetVolumeUuid';
@@ -77,17 +89,25 @@ export namespace ejectVolume {
       nullable: false;
       type: 'string';
     };
+    wasSuccessful: {
+      displayName: 'WasSuccessful';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
   };
 
   /**
-   * Initiate an eject operation targeting a volume by UUID, ensuring the correct device is addressed regardless of mount point changes.
+   * Initiates an eject operation for a volume identified by UUID, creating an eject event record to track the outcome.
    */
   export interface Params {
-    readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ejectedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -95,21 +115,25 @@ export namespace ejectVolume {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly initiatedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly initiatedBy?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly isSuccessful?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly targetVolumeUuid: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly wasSuccessful: ActionParam.PrimitiveType<'boolean'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiate an eject operation targeting a volume by UUID, ensuring the correct device is addressed regardless of mount point changes.
+     * Initiates an eject operation for a volume identified by UUID, creating an eject event record to track the outcome.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ejectVolume.Params,
@@ -124,28 +148,31 @@ export namespace ejectVolume {
 }
 
 /**
- * Initiate an eject operation targeting a volume by UUID, ensuring the correct device is addressed regardless of mount point changes.
+ * Initiates an eject operation for a volume identified by UUID, creating an eject event record to track the outcome.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} ejectedAt
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} initiatedAt
- * @param {ActionParam.PrimitiveType<"boolean">} [isSuccessful]
+ * @param {ActionParam.PrimitiveType<"string">} [initiatedBy]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} targetVolumeUuid
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"boolean">} wasSuccessful
  */
 export interface ejectVolume extends ActionDefinition<ejectVolume.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ejectVolume';
-    description: 'Initiate an eject operation targeting a volume by UUID, ensuring the correct device is addressed regardless of mount point changes.';
+    description: 'Initiates an eject operation for a volume identified by UUID, creating an eject event record to track the outcome.';
     displayName: 'Eject Volume';
     modifiedEntities: {
       EjectEvent: {

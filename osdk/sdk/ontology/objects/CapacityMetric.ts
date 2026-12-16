@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { VolumeRecord } from './VolumeRecord.js';
+import type { MetricsProvider } from './MetricsProvider.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,7 +18,8 @@ import type {
 
 export namespace CapacityMetric {
   export type PropertyKeys =
-    | 'capacityRatio'
+    | 'availableBytes'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -26,11 +28,14 @@ export namespace CapacityMetric {
     | 'governanceStatus'
     | 'isStale'
     | 'measuredAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'usedBytes'
     | 'validationDigest';
 
   export interface Links {
+    readonly metricsProvider: $SingleLinkAccessor<MetricsProvider>;
     readonly volumeRecord: $SingleLinkAccessor<VolumeRecord>;
   }
 
@@ -38,9 +43,15 @@ export namespace CapacityMetric {
     /**
      *   property status: active
      *
-     *   display name: 'CapacityRatio'
+     *   display name: 'AvailableBytes'
      */
-    readonly capacityRatio: $PropType['double'] | undefined;
+    readonly availableBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,6 +103,18 @@ export namespace CapacityMetric {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -137,7 +160,7 @@ export interface CapacityMetric extends $ObjectTypeDefinition {
     strictProps: CapacityMetric.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CapacityMetric';
-    description: 'A point-in-time snapshot of used and free space for a volume, enforcing the invariant that free space is never negative.';
+    description: 'A point-in-time measurement of volume capacity including used, free, and available space. Free space is never negative; unknown capacity is represented as absent rather than zero.';
     displayName: 'Capacity Metric';
     icon: {
       type: 'blueprint';
@@ -146,12 +169,13 @@ export interface CapacityMetric extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      metricsProvider: $ObjectMetadata.Link<MetricsProvider, false>;
       volumeRecord: $ObjectMetadata.Link<VolumeRecord, false>;
     };
     pluralDisplayName: '';
@@ -161,9 +185,15 @@ export interface CapacityMetric extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CapacityRatio'
+       *   display name: 'AvailableBytes'
        */
-      capacityRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      availableBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,6 +242,18 @@ export interface CapacityMetric extends $ObjectTypeDefinition {
        *   display name: 'MeasuredAt'
        */
       measuredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
