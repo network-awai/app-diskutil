@@ -4,7 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CapacityMetric } from './CapacityMetric.js';
 import type { MountPoint } from './MountPoint.js';
 import type { EjectEvent } from './EjectEvent.js';
-import type { MetricsProvider } from './MetricsProvider.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,27 +21,38 @@ import type {
 
 export namespace VolumeRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'filesystemType'
+    | 'fileSystemType'
     | 'governanceStatus'
-    | 'isRemovable'
-    | 'lastProbedAt'
+    | 'isMounted'
+    | 'lastMountedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'totalCapacityBytes'
     | 'updatedAt'
     | 'validationDigest'
+    | 'volumeName'
     | 'volumeUuid';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly capacityMetrics: CapacityMetric.ObjectSet;
-    readonly metricsProvider: $SingleLinkAccessor<MetricsProvider>;
+    readonly ejectEvents: EjectEvent.ObjectSet;
     readonly mountPoints: MountPoint.ObjectSet;
-    readonly targetVolume: $SingleLinkAccessor<EjectEvent>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +80,9 @@ export namespace VolumeRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FilesystemType'
+     *   display name: 'FileSystemType'
      */
-    readonly filesystemType: $PropType['string'] | undefined;
+    readonly fileSystemType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,15 +92,27 @@ export namespace VolumeRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsRemovable'
+     *   display name: 'IsMounted'
      */
-    readonly isRemovable: $PropType['boolean'] | undefined;
+    readonly isMounted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastProbedAt'
+     *   display name: 'LastMountedAt'
      */
-    readonly lastProbedAt: $PropType['timestamp'] | undefined;
+    readonly lastMountedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +131,12 @@ export namespace VolumeRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VolumeName'
+     */
+    readonly volumeName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -143,7 +173,7 @@ export interface VolumeRecord extends $ObjectTypeDefinition {
     strictProps: VolumeRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VolumeRecord';
-    description: 'A physical or logical disk volume identified by its UUID, carrying capacity and filesystem metadata.';
+    description: 'A physical or logical disk volume identified by its UUID, tracking mount state, capacity, and lifecycle events.';
     displayName: 'Volume Record';
     icon: {
       type: 'blueprint';
@@ -152,21 +182,28 @@ export interface VolumeRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       capacityMetrics: $ObjectMetadata.Link<CapacityMetric, true>;
-      metricsProvider: $ObjectMetadata.Link<MetricsProvider, false>;
+      ejectEvents: $ObjectMetadata.Link<EjectEvent, true>;
       mountPoints: $ObjectMetadata.Link<MountPoint, true>;
-      targetVolume: $ObjectMetadata.Link<EjectEvent, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,9 +231,9 @@ export interface VolumeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilesystemType'
+       *   display name: 'FileSystemType'
        */
-      filesystemType: $PropertyDef<'string', 'nullable', 'single'>;
+      fileSystemType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +243,27 @@ export interface VolumeRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRemovable'
+       *   display name: 'IsMounted'
        */
-      isRemovable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isMounted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastProbedAt'
+       *   display name: 'LastMountedAt'
        */
-      lastProbedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastMountedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,6 +282,12 @@ export interface VolumeRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VolumeName'
+       */
+      volumeName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

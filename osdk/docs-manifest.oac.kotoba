@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for network-awai/app-diskutil
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.diskutilityvolumemanagement.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-diskutil")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 1603)
+    (:md/sha256 "ad641e3094f27fe1b05ccf5d0cdeea63a1e651ef9c0ca783bf545bd9b2703e93"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/diskutil-space-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2539)
+    (:md/sha256 "c64323763a478f8aa9734e98ecd3b228d3fe4d4cec267aff4c6ae0c0435117d3"))
+
+)

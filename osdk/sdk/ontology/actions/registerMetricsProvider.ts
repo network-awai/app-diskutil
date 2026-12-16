@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerMetricsProvider {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,8 +47,8 @@ export namespace registerMetricsProvider {
       nullable: false;
       type: 'string';
     };
-    isAggregateOnly: {
-      displayName: 'IsAggregateOnly';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
@@ -50,8 +56,14 @@ export namespace registerMetricsProvider {
     lastHeartbeatAt: {
       displayName: 'LastHeartbeatAt';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     providerName: {
       displayName: 'ProviderName';
@@ -59,8 +71,14 @@ export namespace registerMetricsProvider {
       nullable: false;
       type: 'string';
     };
-    supportedVolumeTypes: {
-      displayName: 'SupportedVolumeTypes';
+    registeredAt: {
+      displayName: 'RegisteredAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -80,9 +98,11 @@ export namespace registerMetricsProvider {
   };
 
   /**
-   * Register a host-supplied metrics provider and declare its capabilities and supported volume types.
+   * Registers a new metrics provider with the system, enabling it to supply capacity measurements for volumes.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +113,17 @@ export namespace registerMetricsProvider {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isAggregateOnly: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastHeartbeatAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly lastHeartbeatAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly providerName: ActionParam.PrimitiveType<'string'>;
 
-    readonly supportedVolumeTypes?: ActionParam.PrimitiveType<'string'> | null;
+    readonly registeredAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace registerMetricsProvider {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a host-supplied metrics provider and declare its capabilities and supported volume types.
+     * Registers a new metrics provider with the system, enabling it to supply capacity measurements for volumes.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerMetricsProvider.Params,
@@ -124,28 +148,31 @@ export namespace registerMetricsProvider {
 }
 
 /**
- * Register a host-supplied metrics provider and declare its capabilities and supported volume types.
+ * Registers a new metrics provider with the system, enabling it to supply capacity measurements for volumes.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isAggregateOnly
- * @param {ActionParam.PrimitiveType<"timestamp">} lastHeartbeatAt
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeatAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} providerName
- * @param {ActionParam.PrimitiveType<"string">} [supportedVolumeTypes]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registeredAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerMetricsProvider extends ActionDefinition<registerMetricsProvider.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerMetricsProvider';
-    description: 'Register a host-supplied metrics provider and declare its capabilities and supported volume types.';
+    description: 'Registers a new metrics provider with the system, enabling it to supply capacity measurements for volumes.';
     displayName: 'Register Metrics Provider';
     modifiedEntities: {
       MetricsProvider: {

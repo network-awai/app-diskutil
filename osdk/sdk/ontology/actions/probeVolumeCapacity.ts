@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace probeVolumeCapacity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    capacityRatio: {
-      displayName: 'CapacityRatio';
+    availableBytes: {
+      displayName: 'AvailableBytes';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -65,6 +71,18 @@ export namespace probeVolumeCapacity {
       nullable: true;
       type: 'timestamp';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -86,10 +104,12 @@ export namespace probeVolumeCapacity {
   };
 
   /**
-   * Request a fresh capacity metric snapshot from the metrics provider for a given volume, enforcing the non-negative free-space invariant.
+   * Triggers a capacity probe against the active metrics provider to capture current used, free, and available bytes for a volume.
    */
   export interface Params {
-    readonly capacityRatio: ActionParam.PrimitiveType<'double'>;
+    readonly availableBytes: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,6 +127,10 @@ export namespace probeVolumeCapacity {
 
     readonly measuredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly usedBytes: ActionParam.PrimitiveType<'integer'>;
@@ -117,7 +141,7 @@ export namespace probeVolumeCapacity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Request a fresh capacity metric snapshot from the metrics provider for a given volume, enforcing the non-negative free-space invariant.
+     * Triggers a capacity probe against the active metrics provider to capture current used, free, and available bytes for a volume.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: probeVolumeCapacity.Params,
@@ -132,13 +156,14 @@ export namespace probeVolumeCapacity {
 }
 
 /**
- * Request a fresh capacity metric snapshot from the metrics provider for a given volume, enforcing the non-negative free-space invariant.
+ * Triggers a capacity probe against the active metrics provider to capture current used, free, and available bytes for a volume.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} capacityRatio
+ * @param {ActionParam.PrimitiveType<"integer">} availableBytes
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
@@ -147,6 +172,8 @@ export namespace probeVolumeCapacity {
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isStale]
  * @param {ActionParam.PrimitiveType<"timestamp">} [measuredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"integer">} usedBytes
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace probeVolumeCapacity {
 export interface probeVolumeCapacity extends ActionDefinition<probeVolumeCapacity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'probeVolumeCapacity';
-    description: 'Request a fresh capacity metric snapshot from the metrics provider for a given volume, enforcing the non-negative free-space invariant.';
+    description: 'Triggers a capacity probe against the active metrics provider to capture current used, free, and available bytes for a volume.';
     displayName: 'Probe Volume Capacity';
     modifiedEntities: {
       CapacityMetric: {

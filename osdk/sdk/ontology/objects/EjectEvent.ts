@@ -17,29 +17,32 @@ import type {
 
 export namespace EjectEvent {
   export type PropertyKeys =
-    | 'completedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'ejectedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'initiatedAt'
-    | 'isSuccessful'
+    | 'initiatedBy'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'targetVolumeUuid'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'wasSuccessful';
 
   export interface Links {
-    readonly ejectEvents: VolumeRecord.ObjectSet;
+    readonly volumeRecord: $SingleLinkAccessor<VolumeRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,6 +55,12 @@ export namespace EjectEvent {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EjectedAt'
+     */
+    readonly ejectedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,15 +82,21 @@ export namespace EjectEvent {
     /**
      *   property status: active
      *
-     *   display name: 'InitiatedAt'
+     *   display name: 'InitiatedBy'
      */
-    readonly initiatedAt: $PropType['timestamp'] | undefined;
+    readonly initiatedBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsSuccessful'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSuccessful: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,6 +115,12 @@ export namespace EjectEvent {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WasSuccessful'
+     */
+    readonly wasSuccessful: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +151,7 @@ export interface EjectEvent extends $ObjectTypeDefinition {
     strictProps: EjectEvent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EjectEvent';
-    description: 'A record of a volume eject operation, targeting the correct device by UUID rather than mount point.';
+    description: 'A record of a volume eject operation, targeting the volume by UUID rather than mount point to avoid ejecting the wrong device.';
     displayName: 'Eject Event';
     icon: {
       type: 'blueprint';
@@ -139,13 +160,13 @@ export interface EjectEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ejectEvents: $ObjectMetadata.Link<VolumeRecord, true>;
+      volumeRecord: $ObjectMetadata.Link<VolumeRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +175,9 @@ export interface EjectEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,6 +190,12 @@ export interface EjectEvent extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EjectedAt'
+       */
+      ejectedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,15 +217,21 @@ export interface EjectEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InitiatedAt'
+       *   display name: 'InitiatedBy'
        */
-      initiatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      initiatedBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsSuccessful'
+       *   display name: 'OntologyVerificationState'
        */
-      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,6 +250,12 @@ export interface EjectEvent extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WasSuccessful'
+       */
+      wasSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.EjectEvent';
     status: 'ACTIVE';

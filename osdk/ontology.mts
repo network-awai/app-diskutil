@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-diskutil under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,25 @@ export const objVolumeRecord = defineObject({
   apiName: "VolumeRecord",
   displayName: "Volume Record",
   pluralDisplayName: "Volume Records",
-  description: "A physical or logical disk volume identified by its UUID, carrying capacity and filesystem metadata.",
+  description: "A physical or logical disk volume identified by its UUID, tracking mount state, capacity, and lifecycle events.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     volumeUuid: str(),
-    filesystemType: str(),
+    volumeName: str(),
+    fileSystemType: str(),
     totalCapacityBytes: int(),
-    isRemovable: bool(),
-    lastProbedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isMounted: bool(),
+    lastMountedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,7 +156,7 @@ export const objCapacityMetric = defineObject({
   apiName: "CapacityMetric",
   displayName: "Capacity Metric",
   pluralDisplayName: "Capacity Metrics",
-  description: "A point-in-time snapshot of used and free space for a volume, enforcing the invariant that free space is never negative.",
+  description: "A point-in-time measurement of volume capacity including used, free, and available space. Free space is never negative; unknown capacity is represented as absent rather than zero.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -116,13 +164,16 @@ export const objCapacityMetric = defineObject({
     entityId: str(),
     usedBytes: int(),
     freeBytes: int(),
-    capacityRatio: dbl(),
-    measuredAt: ts(),
+    availableBytes: int(),
     isStale: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    measuredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,7 +183,7 @@ export const objMountPoint = defineObject({
   apiName: "MountPoint",
   displayName: "Mount Point",
   pluralDisplayName: "Mount Points",
-  description: "A filesystem mount location that may change across plug-in events; identity is decoupled from the volume UUID.",
+  description: "A filesystem mount location associated with a volume. Mount points are ephemeral and may change between plug-ins; identity is tied to the volume UUID, not the mount path.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -141,34 +192,13 @@ export const objMountPoint = defineObject({
     mountPath: str(),
     isReadOnly: bool(),
     mountedAt: ts(),
-    mountOptions: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEjectEvent = defineObject({
-  apiName: "EjectEvent",
-  displayName: "Eject Event",
-  pluralDisplayName: "Eject Events",
-  description: "A record of a volume eject operation, targeting the correct device by UUID rather than mount point.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    targetVolumeUuid: str(),
-    initiatedAt: ts(),
-    completedAt: ts(),
-    isSuccessful: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,20 +208,49 @@ export const objMetricsProvider = defineObject({
   apiName: "MetricsProvider",
   displayName: "Metrics Provider",
   pluralDisplayName: "Metrics Providers",
-  description: "The host-supplied function or service that provides system/metrics capability; the grant is spent here, not in this repository.",
+  description: "A registered source of disk capacity metrics. The host supplies the provider function; nothing in this repository performs the effect directly.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     providerName: str(),
-    isAggregateOnly: bool(),
+    isActive: bool(),
+    registeredAt: ts(),
     lastHeartbeatAt: ts(),
-    supportedVolumeTypes: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objEjectEvent = defineObject({
+  apiName: "EjectEvent",
+  displayName: "Eject Event",
+  pluralDisplayName: "Eject Events",
+  description: "A record of a volume eject operation, targeting the volume by UUID rather than mount point to avoid ejecting the wrong device.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    targetVolumeUuid: str(),
+    ejectedAt: ts(),
+    wasSuccessful: bool(),
+    initiatedBy: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -243,42 +302,19 @@ export const linkVolumeHasMountPoint = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEjectEventTargetsVolume = defineLink({
-  apiName: "ejectEventTargetsVolume",
-  one: {
-    object: objEjectEvent,
-    metadata: {
-      apiName: "ejectEvents",
-      displayName: "ejectEvents",
-      pluralDisplayName: "ejectEvents",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objVolumeRecord,
-    metadata: {
-      apiName: "targetVolume",
-      displayName: "targetVolume",
-      pluralDisplayName: "targetVolume",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkMetricsProviderSuppliesVolume = defineLink({
-  apiName: "metricsProviderSuppliesVolume",
+export const linkMetricsProviderSuppliesMetric = defineLink({
+  apiName: "metricsProviderSuppliesMetric",
   one: {
     object: objMetricsProvider,
     metadata: {
-      apiName: "suppliedVolumes",
-      displayName: "suppliedVolumes",
-      pluralDisplayName: "suppliedVolumes",
+      apiName: "suppliedMetrics",
+      displayName: "suppliedMetrics",
+      pluralDisplayName: "suppliedMetrics",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objVolumeRecord,
+    object: objCapacityMetric,
     metadata: {
       apiName: "metricsProvider",
       displayName: "metricsProvider",
@@ -289,49 +325,80 @@ export const linkMetricsProviderSuppliesVolume = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionProbeVolumeCapacity = defineCreateObjectAction({
-  objectType: objCapacityMetric,
-  apiName: "probe-volume-capacity",
-  displayName: "Probe Volume Capacity",
-  description: "Request a fresh capacity metric snapshot from the metrics provider for a given volume, enforcing the non-negative free-space invariant.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    usedBytes: reqInt(),
-    freeBytes: reqInt(),
-    capacityRatio: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkVolumeHasEjectEvent = defineLink({
+  apiName: "volumeHasEjectEvent",
+  one: {
+    object: objVolumeRecord,
+    metadata: {
+      apiName: "ejectEvents",
+      displayName: "ejectEvents",
+      pluralDisplayName: "ejectEvents",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objEjectEvent,
+    metadata: {
+      apiName: "volumeRecord",
+      displayName: "volumeRecord",
+      pluralDisplayName: "volumeRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
-export const actionEjectVolume = defineCreateObjectAction({
-  objectType: objEjectEvent,
-  apiName: "eject-volume",
-  displayName: "Eject Volume",
-  description: "Initiate an eject operation targeting a volume by UUID, ensuring the correct device is addressed regardless of mount point changes.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    targetVolumeUuid: reqStr(),
-    initiatedAt: reqTs(),
-    completedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "diskUtilityVolumeManagementToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "diskUtilityVolumeManagementGovernedRecords",
+      displayName: "diskUtilityVolumeManagementGovernedRecords",
+      pluralDisplayName: "diskUtilityVolumeManagementGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objVolumeRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "diskUtilityVolumeManagementToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "diskUtilityVolumeManagementDomainItems",
+      displayName: "diskUtilityVolumeManagementDomainItems",
+      pluralDisplayName: "diskUtilityVolumeManagementDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objVolumeRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterMountPoint = defineCreateObjectAction({
   objectType: objMountPoint,
   apiName: "register-mount-point",
   displayName: "Register Mount Point",
-  description: "Record a new mount point association for a volume, capturing the path and read-only status at mount time.",
+  description: "Registers a new filesystem mount point for a volume, recording the mount path and read-only status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -346,17 +413,36 @@ export const actionRegisterMountPoint = defineCreateObjectAction({
   },
 });
 
-export const actionFlagStaleMetric = defineCreateObjectAction({
+export const actionProbeVolumeCapacity = defineCreateObjectAction({
   objectType: objCapacityMetric,
-  apiName: "flag-stale-metric",
-  displayName: "Flag Stale Metric",
-  description: "Mark a capacity metric as stale when it exceeds the configured freshness threshold, preventing misleading display.",
+  apiName: "probe-volume-capacity",
+  displayName: "Probe Volume Capacity",
+  description: "Triggers a capacity probe against the active metrics provider to capture current used, free, and available bytes for a volume.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     usedBytes: reqInt(),
     freeBytes: reqInt(),
-    capacityRatio: reqDbl(),
+    availableBytes: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFlagStaleMetric = defineCreateObjectAction({
+  objectType: objCapacityMetric,
+  apiName: "flag-stale-metric",
+  displayName: "Flag Stale Metric",
+  description: "Marks a capacity metric as stale so it is excluded from display and sorting, preventing outdated readings from misleading the user.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    usedBytes: reqInt(),
+    freeBytes: reqInt(),
+    availableBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -369,13 +455,32 @@ export const actionRegisterMetricsProvider = defineCreateObjectAction({
   objectType: objMetricsProvider,
   apiName: "register-metrics-provider",
   displayName: "Register Metrics Provider",
-  description: "Register a host-supplied metrics provider and declare its capabilities and supported volume types.",
+  description: "Registers a new metrics provider with the system, enabling it to supply capacity measurements for volumes.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     providerName: reqStr(),
-    isAggregateOnly: reqBool(),
-    lastHeartbeatAt: reqTs(),
+    isActive: reqBool(),
+    registeredAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEjectVolume = defineCreateObjectAction({
+  objectType: objEjectEvent,
+  apiName: "eject-volume",
+  displayName: "Eject Volume",
+  description: "Initiates an eject operation for a volume identified by UUID, creating an eject event record to track the outcome.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    targetVolumeUuid: reqStr(),
+    ejectedAt: reqTs(),
+    wasSuccessful: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
